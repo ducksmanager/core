@@ -90,10 +90,5 @@
     "vite-plugin-pages": "^0.33.3",
     "vite-plugin-vue-layouts": "^0.11.0",
     "vue-tsc": "^3.3.14"
-  },
-  "pnpm": {
-    "overrides": {
-      "rolldown": "1.0.1"
-    }
   }
 }

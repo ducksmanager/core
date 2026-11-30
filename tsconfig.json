@@ -12,17 +12,6 @@
     "files": [
         "package.json"
     ],
-    "references": [
-        {
-            "path": "./apps"
-        },
-        {
-            "path": "./packages"
-        },
-        {
-            "path": "./util"
-        }
-    ],
     "exclude": [
         ".idea",
         ".turbo",

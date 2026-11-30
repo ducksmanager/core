@@ -82,10 +82,5 @@
     "vite": "^8.4.0",
     "vue-tsc": "^3.3.14",
     "wait-on": "^9.5.1"
-  },
-  "pnpm": {
-    "overrides": {
-      "rolldown": "1.0.1"
-    }
   }
 }

@@ -116,7 +116,6 @@
   "prettier": "@ionic/prettier-config",
   "pnpm": {
     "overrides": {
-      "rolldown": "1.0.1",
       "@sentry/core": "10.76.2",
       "@sentry/types": "10.76.2"
     }
