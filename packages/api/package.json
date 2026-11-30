@@ -51,16 +51,16 @@
     "@types/ejs": "^3.1.5",
     "@types/i18n": "^0.13.12",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
-    "@typescript-eslint/eslint-plugin": "^8.72.2",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
     "concurrently": "^10.0.7",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "nodemon": "^3.1.14",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2",
+    "typescript-eslint": "^8.74.0",
     "wait-on": "^9.5.1"
   }
 }
