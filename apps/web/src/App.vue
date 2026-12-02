@@ -7,7 +7,7 @@ import Cookies from "js-cookie";
 
 import { socketInjectionKey, webCacheStorage } from "./composables/useDmSocket";
 import { register as registerLocaleTimeAgo } from "timeago.js";
-import fr from "timeago.js/lib/lang/fr";
+import fr from "timeago.js/esm/lang/fr";
 
 registerLocaleTimeAgo("fr", fr);
 
@@ -18,7 +18,7 @@ const socket = useDmSocket({
   disableCollectionCache: true,
   onConnected: () => {
     if (!isReady) {
-      collection().loadUser();
+      void collection().loadUser();
     }
     isReady = true;
   },
