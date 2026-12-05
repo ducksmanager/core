@@ -34,6 +34,7 @@
         :is-open="isModalOpen"
         :initial-breakpoint="0.5"
         :breakpoints="[0, 0.5]"
+        handle-behavior="none"
         @did-dismiss="isModalOpen = false"
       >
         <ion-content class="ion-padding">

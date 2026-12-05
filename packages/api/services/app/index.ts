@@ -7,7 +7,11 @@ import namespaces from "../namespaces";
 
 type AppInfos = {
   version: string;
+  nativeCapacitorMajor?: number;
 };
+
+// Native builds that don't report their Capacitor major, and bundles named before it was tracked, are all Capacitor 8.
+const LEGACY_CAPACITOR_MAJOR = 8;
 
 export const getUpdateFileUrl = async (appInfos?: AppInfos) => {
   const fileName = import.meta.dirname + "/latest-whattheduck-bundle.txt";
@@ -15,6 +19,21 @@ export const getUpdateFileUrl = async (appInfos?: AppInfos) => {
     const mostRecentBundleUrl = readFileSync(fileName).toString().trim();
 
     const version = mostRecentBundleUrl.match(/(?<=bundle-).+(?=.zip)/)![0];
+    const bundleCapacitorMajor = Number(
+      mostRecentBundleUrl.match(/(?<=-cap)\d+(?=-bundle-)/)?.[0] ??
+        LEGACY_CAPACITOR_MAJOR,
+    );
+
+    if (
+      appInfos &&
+      (appInfos.nativeCapacitorMajor ?? LEGACY_CAPACITOR_MAJOR) !==
+        bundleCapacitorMajor
+    ) {
+      return {
+        error: "No compatible bundle",
+        errorDetails: `Bundle requires Capacitor ${bundleCapacitorMajor}`,
+      } as const;
+    }
 
     if (
       appInfos &&
@@ -37,6 +56,7 @@ const listenEvents = () => ({
     v.optional(
       v.object({
         version: v.string(),
+        nativeCapacitorMajor: v.optional(v.number()),
       }),
     ),
   )((appInfos) => getUpdateFileUrl(appInfos)),

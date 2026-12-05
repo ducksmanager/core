@@ -101,7 +101,11 @@ const assignSocket = () => {
 const updateBundle = async () => {
   try {
     const currentBundleVersion = (await CapacitorUpdater.current())?.bundle.version;
-    const bundle = await socket.value!.app.getBundleUrl({ version: currentBundleVersion });
+    // The updater's native version is compiled into the shell, and capgo keeps its major in step with Capacitor's.
+    const nativeCapacitorMajor = Capacitor.isNativePlatform()
+      ? parseInt((await CapacitorUpdater.getPluginVersion()).version)
+      : undefined;
+    const bundle = await socket.value!.app.getBundleUrl({ version: currentBundleVersion, nativeCapacitorMajor });
     console.info('Latest bundle', bundle);
     if (Capacitor.isNativePlatform() && 'url' in bundle && bundle.url) {
       CapacitorUpdater.addListener('download', ({ percent }) => {
