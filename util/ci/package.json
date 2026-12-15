@@ -15,7 +15,7 @@
     "prod:transfer-files": "bun transfer-files.ts"
   },
   "dependencies": {
-    "ssh2-sftp-client": "^12.1.1"
+    "ssh2-sftp-client": "^13.0.1"
   },
   "devDependencies": {
     "@types/ssh2-sftp-client": "^9.0.6"
