@@ -27,8 +27,8 @@
     "@opentelemetry/instrumentation-socket.io": "^0.46.1",
     "@opentelemetry/sdk-trace": "^2.12.1",
     "@prisma/client": "^7.10.1",
-    "@sentry/node": "^10.78.0",
-    "@sentry/profiling-node": "^10.78.0",
+    "@sentry/node": "^10.78.1",
+    "@sentry/profiling-node": "^10.78.1",
     "axios": "^1.22.0",
     "busboy": "^1.6.0",
     "cloudinary": "^1.41.3",
@@ -62,7 +62,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "prisma": "^7.10.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "~kumiko": "workspace:*",
     "~paddleocr": "workspace:*"
   }
