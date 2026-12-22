@@ -1,4 +1,4 @@
-FROM oven/bun:1.4
+FROM oven/bun:1.5
 LABEL org.opencontainers.image.authors="Bruno Perel"
 
 WORKDIR /app
