@@ -4,81 +4,112 @@
 
 DucksManager is a free and open-source website enabling comic book collectors to manage their Disney collection.
 
-Apps :
+Most of the data comes from [Inducks](https://inducks.org), the Disney comics database. A local copy of it, the COA database, is refreshed every day.
 
-- [Web](apps/web) is the DucksManager website. It calls the backend that's stored in [packages/api](packages/api).
-- [What The Duck](apps/whattheduck) is the mobile app of DucksManager, allowing users to check the contents of their collection on a mobile and add issues to the collection by photographing comic book covers. It calls the backend that's stored in [packages/api](packages/api).
-- [EdgeCreator](apps/edgecreator) is a project allowing users to upload photos of edges and create models out of them in order to generate edge pictures.
-- [Duck cover ID](apps/cover-updater) is a collection of shell scripts launched by a daily cronjob, allowing to retrieve comic book covers from the Inducks website and add the features of these pictures to a Pastec index. This index is searched whn taking a picture of a cover in the WhatTheDuck app.
-- [COA updater](apps/coa-updater) is a shell script launched by a daily cronjob, allowing to retrieve the structure and the contents of the Inducks database and to create a copy of this database locally.
-- [DucksManager-stats](apps/stats-updater) contains a list of scripts launched by a daily cronjob, allowing to calculate statistics about issues that are recommended to users on DucksManager, depending on the authors that they prefer.
+### User-facing apps
+
+- [Web](apps/web) is the DucksManager website, at [ducksmanager.net](https://ducksmanager.net).
+- [What The Duck](apps/whattheduck) is the DucksManager mobile app. Users can browse their collection and add issues to it by photographing their covers.
+- [EdgeCreator](apps/edgecreator) lets users upload photos of issue edges and turn them into models that generate edge pictures.
+- [Dumili](apps/dumili) helps index issues on Inducks from page scans. It suggests story kinds and stories using panel detection, OCR and story search.
+- [Quackinator](apps/quackinator) identifies the Disney comic story you are holding by asking a few questions that are answered by looking at the pages.
+- [inducksql](apps/inducksql) exports the COA database to a SQLite file, and provides a viewer that queries it from the browser.
+
+### Services
+
+- [API](packages/api) is the DucksManager backend, a socket.io server used by Web, What The Duck, EdgeCreator and Dumili. A second socket.io server, story search, finds stories from cover and page pictures. The API also hosts the scripts that send notifications and emails and that create issues from subscriptions.
+- [edges](apps/edges) serves the edge pictures that EdgeCreator generates.
+- [kumiko](apps/kumiko) detects comic panels in a page. Dumili and Quackinator use it.
+- [paddleocr](apps/paddleocr) reads the text of a page. Dumili and Quackinator use it.
+
+### Scheduled jobs
+
+These run from the [GitHub Actions workflows](.github/workflows).
+
+- [coa-updater](apps/coa-updater) downloads the Inducks ISV files and imports them into the COA database.
+- [outducks](apps/outducks) downloads the cover pictures listed in the COA database from Inducks and serves them.
+- [cover-updater](apps/cover-updater) imports covers from the COA database into the cover info database and adds them to a Pastec index. What The Duck searches this index when a user photographs a cover.
+- [stats-updater](apps/stats-updater) computes the issues to suggest to each user, based on the authors they prefer.
+- [duck-estimator](apps/duck-estimator) estimates the value of issues by scraping comic resellers, and publishes the result to [duck-estimator-db](https://github.com/bperel/duck-estimator-db).
+- [backup](packages/backup) dumps all the DucksManager databases.
+- The [inducksql](apps/inducksql) exporter rebuilds the SQLite copy of the COA database.
+
+### Shared packages
+
+- [prisma-schemas](packages/prisma-schemas) holds the schemas and clients of the DM, COA, DM stats, cover info and EdgeCreator databases.
+- [types](packages/types) holds the TypeScript types shared by the apps and the API.
+
+### Architecture
+
+#### Apps and services
+
+Each box groups an app with its own API and storage. All the apps except inducksql also call the DucksManager API.
 
 ```mermaid
 flowchart LR
-    subgraph Inducks
-        ISV_files("ISV files")
-        Inducks_covers[Inducks covers]
-    end
-    subgraph DB
-        DBServer("DB server")
-        DBServer --> db_dm("DM DB")
-        DBServer --> db_coa("COA DB")
-        DBServer --> db_dm_stats("DM stats DB")
-        DBServer --> db_cover_id("Cover info DB")
-        DBServer --> db_edgecreator("EdgeCreator DB")
-        SpriteNamesUpdater(sprite names updater procedure) --> db_edgecreator
-    end
-    subgraph API
-        SocketIOServer(socket.io server) --> DBServer
-        NotificationSenderScript(Send notifications script) --> db_coa
-        NotificationSenderScript --> db_dm
-        PendingEmailsSenderScript(Send pending emails script) --> db_dm
-        CreateIssuesFromSubscriptionsScript(Create issues from subscriptions script) --> db_dm
-    end
-    subgraph coa-updater
-        CoaUpdaterEntrypoint(entrypoint)-->ISV_files
-        CoaUpdaterEntrypoint(entrypoint)-->db_coa
-    end
+    Web("Web")
+    WTD("What The Duck")
     subgraph EdgeCreator
-        EdgeCreatorEntrypoint(entrypoint)-->ISV_files
-        EdgeCreatorEntrypoint --> EdgeCreatorAPI(API)-->db_edgecreator
-        EdgeCreatorAPI(API)-->SocketIOServer
+        EdgeCreatorApp("app") --> EdgeCreatorAPI("API")
     end
-    subgraph stats-updater
-        StatsUpdaterEntrypoint(entrypoint)-->db_coa
-        StatsUpdaterEntrypoint(entrypoint)-->db_dm
-        StatsUpdaterEntrypoint(entrypoint)-->db_dm_stats
+    subgraph Dumili
+        DumiliApp("app") --> DumiliAPI("API") --> DumiliDB[("DB")]
     end
-    subgraph cover-updater
-        CoverUpdaterEntrypoint(entrypoint)-->db_coa
-        CoverUpdaterEntrypoint(entrypoint)-->db_cover_id
-        CoverUpdaterEntrypoint(entrypoint)-->Inducks_covers
+    subgraph Quackinator
+        QuackinatorApp("app") --> QuackinatorAPI("API") --> QuackinatorIndex[("index")]
     end
-    subgraph duck-estimator
-        DuckEstimatorEntrypoint(entrypoint)-->db_coa
+    subgraph inducksql
+        InducksqlViewer("viewer") --> CoaSqlite[("coa.sqlite")]
     end
-    subgraph backup
-        BackupEntrypoint(entrypoint)-->DBServer
+    subgraph DMAPI["DucksManager API"]
+        SocketIOServer("socket.io server") --> Pastec[("Pastec index")]
+        StorySearch("story search") --> Covers[("Covers")]
     end
-    subgraph "What The Duck"
-        App --> SocketIOServer
+    subgraph edges
+        EdgesServer("server") --> EdgePictures[("Edge pictures")]
     end
-    subgraph "Web"
-        Website-->SocketIOServer
-    end
-    ducksmanager.net --> Website
-    subgraph "GH Actions"
-        notification-sender.yml --> NotificationSenderScript
-        pending-emails-sender.yml --> PendingEmailsSenderScript
-        daily.yml --> CoaUpdaterEntrypoint
-        daily.yml --> StatsUpdaterEntrypoint
-        daily.yml --> CoverUpdaterEntrypoint
-        daily.yml --> DuckEstimatorEntrypoint
-        daily.yml --> SpriteNamesUpdater
-        daily.yml --> CreateIssuesFromSubscriptionsScript
-        daily.yml --> BackupEntrypoint
-    end
+    DB[("DB server")]
+    Kumiko("kumiko")
+    PaddleOCR("paddleocr")
+
+    Web & WTD --> DMAPI & edges
+    EdgeCreator & Dumili --> SocketIOServer
+    Dumili & Quackinator --> StorySearch
+    Dumili --> QuackinatorAPI
+    DumiliAPI & QuackinatorAPI --> Kumiko & PaddleOCR
+    EdgeCreatorAPI --> EdgePictures
+    SocketIOServer & StorySearch & EdgeCreatorAPI --> DB
 ```
+
+#### Data pipeline
+
+Every day, coa-updater refreshes the COA database from Inducks, then the other jobs rebuild what is derived from it.
+
+```mermaid
+flowchart LR
+    ISV("Inducks ISV files") --> CoaUpdater("coa-updater") --> COA[("COA DB")]
+    InducksCovers("Inducks covers") --> OutducksSync("outducks-sync")
+    COA --> OutducksSync --> Covers[("Covers")]
+    COA & Covers --> CoverUpdater("cover-updater") --> CoverInfo[("Cover info DB")] & Pastec[("Pastec index")]
+    COA --> QuackinatorETL("Quackinator ETL") --> QuackinatorIndex[("Quackinator index")]
+    COA --> InducksqlExporter("inducksql exporter") --> CoaSqlite[("coa.sqlite")]
+    COA & DM[("DM DB")] --> StatsUpdater("stats-updater") --> DMStats[("DM stats DB")]
+    COA --> DuckEstimator("duck-estimator") --> DuckEstimatorDB("duck-estimator-db repo")
+```
+
+#### Workflows
+
+| Workflow | When | Runs |
+| --- | --- | --- |
+| [daily.yml](.github/workflows/daily.yml) | Every day at 01:00 UTC | coa-updater, Quackinator ETL, stats-updater, cover-updater, duck-estimator, the sprite names updater and the creation of issues from subscriptions |
+| [backup.yml](.github/workflows/backup.yml) | After daily.yml | backup, which dumps all the DucksManager databases to an FTP server |
+| [inducksql-export.yml](.github/workflows/inducksql-export.yml) | After daily.yml | inducksql exporter |
+| [outducks-sync-daily.yml](.github/workflows/outducks-sync-daily.yml) | Every day at 00:00 UTC | outducks-sync |
+| [db-restart-every-2-hours.yml](.github/workflows/db-restart-every-2-hours.yml) | Every 2 hours | Restarts the DB server |
+| [notification-sender.yml](.github/workflows/notification-sender.yml) | Manually | Sends notifications to users |
+| [pending-emails-sender.yml](.github/workflows/pending-emails-sender.yml) | Manually | Sends pending emails |
+| [deploy.yml](.github/workflows/deploy.yml) | On push to master | Builds and deploys the packages that changed |
+| [deploy-monitoring.yml](.github/workflows/deploy-monitoring.yml) | On push to master, when `monitoring/grafana` changes | Deploys the Grafana dashboards |
 
 ## Setup
 
