@@ -8,12 +8,12 @@ Most of the data comes from [Inducks](https://inducks.org), the Disney comics da
 
 ### User-facing apps
 
-- [Web](apps/web) is the DucksManager website, at [ducksmanager.net](https://ducksmanager.net).
-- [What The Duck](apps/whattheduck) is the DucksManager mobile app. Users can browse their collection and add issues to it by photographing their covers.
-- [EdgeCreator](apps/edgecreator) lets users upload photos of issue edges and turn them into models that generate edge pictures.
-- [Dumili](apps/dumili) helps index issues on Inducks from page scans. It suggests story kinds and stories using panel detection, OCR and story search.
-- [Quackinator](apps/quackinator) identifies the Disney comic story you are holding by asking a few questions that are answered by looking at the pages.
-- [inducksql](apps/inducksql) exports the COA database to a SQLite file, and provides a viewer that queries it from the browser.
+- [Web](apps/web) ([ducksmanager.net](https://ducksmanager.net)): The DucksManager website.
+- [What The Duck](apps/whattheduck) ([Google Play](https://play.google.com/store/apps/details?id=net.ducksmanager.whattheduck), [App Store](https://apps.apple.com/us/app/what-the-duck-ducksmanager/id6670758979)): The DucksManager mobile app. Users can browse their collection and add issues to it by photographing their covers.
+- [EdgeCreator](apps/edgecreator) ([edgecreator.ducksmanager.net](https://edgecreator.ducksmanager.net)): Lets users upload photos of issue edges and turn them into models that generate edge pictures.
+- [Dumili](apps/dumili) ([dumili.ducksmanager.net](https://dumili.ducksmanager.net)): Helps index issues on Inducks from page scans. It suggests story kinds and stories using panel detection, OCR and story search.
+- [Quackinator](apps/quackinator) ([quackinator.ducksmanager.net](https://quackinator.ducksmanager.net)): Identifies the Disney comic story you are holding by asking a few questions that are answered by looking at the pages.
+- [inducksql](apps/inducksql) ([inducksql.ducksmanager.net](https://inducksql.ducksmanager.net)): Exports the COA database to a SQLite file, and provides a viewer that queries it from the browser.
 
 ### Services
 
