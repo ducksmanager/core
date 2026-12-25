@@ -90,7 +90,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 16 },
       "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "drawStyle": "line", "fillOpacity": 10 } } },
       "targets": [
-        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "container_memory_usage_bytes{name!=\"\"}", "legendFormat": "{{name}}" }
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (service) (label_replace(container_memory_usage_bytes{name!=\"\"}, \"service\", \"$1\", \"name\", \"(.+?)(-run-[0-9a-f]+)?\"))", "legendFormat": "{{service}}" }
       ]
     },
     {
@@ -100,7 +100,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 16 },
       "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "drawStyle": "line", "fillOpacity": 10 } } },
       "targets": [
-        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))", "legendFormat": "{{name}}" }
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (service) (label_replace(rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]), \"service\", \"$1\", \"name\", \"(.+?)(-run-[0-9a-f]+)?\"))", "legendFormat": "{{service}}" }
       ]
     },
     {
