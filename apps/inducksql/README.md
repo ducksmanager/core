@@ -113,7 +113,9 @@ serving the built viewer) and `inducksql-exporter`. `Caddyfile` puts both behind
 `inducksql.ducksmanager.net`, serving `/coa.sqlite` from `/server-data/inducksql` and proxying
 the rest to the viewer.
 
-Rebuilding the artifact is a separate batch step, not part of a deploy:
+Rebuilding the artifact is a separate batch step, not part of a deploy. The `inducksql export`
+workflow runs it after each `DucksManager daily` run, once the COA database is refreshed. To run it
+by hand:
 
 ```bash
 pnpm -F '~inducksql' prod:docker-compose-run
