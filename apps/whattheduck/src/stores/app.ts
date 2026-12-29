@@ -43,8 +43,8 @@ export const app = defineStore('app', () => {
   const filterText = ref('');
   const isCameraPreviewShown = ref(false);
 
-  const isFastCoverSearchEnabled = useSessionStorage('isFastCoverSearchEnabled', false);
-  const isLiveCoverSearchEnabled = useSessionStorage('isLiveCoverSearchEnabled', false);
+  const isFastCoverSearchEnabled = ref(false);
+  const isLiveCoverSearchEnabled = ref(false);
 
   const isCoaView = ref(route.hash.startsWith('#coa-'));
 
@@ -179,6 +179,8 @@ export const app = defineStore('app', () => {
   console.info('token before usePersistedData', token.value);
   usePersistedData({
     token,
+    isFastCoverSearchEnabled,
+    isLiveCoverSearchEnabled,
   }).then(() => {
     console.info({ token: token.value });
     if (!token.value) {
