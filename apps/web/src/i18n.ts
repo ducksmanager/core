@@ -19,7 +19,8 @@ export default (
     };
 
     const fallbackLocale = defaultLocale;
-    if (!locale || !Object.keys(messages).includes(locale)) {
+    // Regional locales such as en-US are resolved to their language by vue-i18n
+    if (!locale || !(locale.split("-")[0] in messages)) {
       locale = fallbackLocale;
     }
     instance = createI18n({
