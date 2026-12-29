@@ -16,6 +16,8 @@ import type {
 } from 'vue-router'
 import type {
   _ExtractParamParserType,
+  _ExtractQueryParserParams,
+  _ExtractQueryParserParamsRaw,
 } from 'vue-router/experimental'
 
 declare module 'vue-router' {
@@ -241,6 +243,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/rewind/[username]': RouteRecordInfo<
+      '/rewind/[username]',
+      '/rewind/:username',
+      { username: ParamValue<true> },
+      { username: ParamValue<false> },
+      | never
+    >,
     '/signup': RouteRecordInfo<
       '/signup',
       '/signup',
@@ -286,6 +295,13 @@ declare module 'vue-router/auto-routes' {
     '/stats/purchases': RouteRecordInfo<
       '/stats/purchases',
       '/stats/purchases',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/stats/rewind': RouteRecordInfo<
+      '/stats/rewind',
+      '/stats/rewind',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -543,6 +559,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/rewind/[username].vue': {
+      routes:
+        | '/rewind/[username]'
+      views:
+        | never
+      pathParamNames:
+        | 'username'
+    }
     'src/pages/signup.vue': {
       routes:
         | '/signup'
@@ -594,6 +618,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/stats/purchases.vue': {
       routes:
         | '/stats/purchases'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stats/rewind.vue': {
+      routes:
+        | '/stats/rewind'
       views:
         | never
       pathParamNames:

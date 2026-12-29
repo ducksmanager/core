@@ -11,5 +11,6 @@ const items = [
   { route: "/stats/conditions", text: $t("États des numéros") },
   { route: "/stats/purchases", text: $t("Achats") },
   { route: "/stats/authors", text: $t("Auteurs") },
+  { route: "/stats/rewind", text: "Rewind", isNew: true },
 ] as const;
 </script>

@@ -7,19 +7,39 @@ import { prismaClient as prismaDm } from "~prisma-schemas/schemas/dm/client";
 import { prismaClient as prismaCoa } from "~prisma-schemas/schemas/coa/client";
 
 import namespaces from "../namespaces";
+import { getUserRewind, rewindOptionsSchema } from "../stats/rewind";
+
+const getSharingUser = async (username: string) => {
+  let user: user;
+  try {
+    user = await prismaDm.user.findFirstOrThrow({
+      where: { username },
+    });
+  } catch (_e) {
+    return { error: "User not found" };
+  }
+  if (!user.allowSharing) {
+    return { error: "This user does not allow sharing" };
+  }
+  return user;
+};
 
 const listenEvents = () => ({
-  getPublicCollection: ev(v.string())(async (username) => {
-    let user: user;
-    try {
-      user = await prismaDm.user.findFirstOrThrow({
-        where: { username },
-      });
-    } catch (_e) {
-      return { error: "User not found" };
+  getPublicRewind: ev(
+    v.string(),
+    rewindOptionsSchema,
+  )(async (username, options) => {
+    const user = await getSharingUser(username);
+    if ("error" in user) {
+      return { error: user.error };
     }
-    if (!user.allowSharing) {
-      return { error: "This user does not allow sharing" };
+    return getUserRewind(user.id, options);
+  }),
+
+  getPublicCollection: ev(v.string())(async (username) => {
+    const user = await getSharingUser(username);
+    if ("error" in user) {
+      return { error: user.error };
     }
     return {
       issues: await prismaDm.issue
